@@ -28,7 +28,7 @@ export default async function Page({
           subtitle={<WorkerStatusBadge status={worker.status} />}
           title={worker.full_name}
         />
-        <WorkerDocumentsTable documents={worker.worker_documents ?? []} />
+        <WorkerDocumentsTable data={worker.worker_documents ?? []} />
       </div>
     </div>
   );

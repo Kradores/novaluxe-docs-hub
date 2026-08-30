@@ -1,66 +1,31 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
-import DocumentStatusBadge from "@/components/document-status-badge";
+import { isRoleUser } from "@/lib/server/user";
+
 import { WorkerDocumentModel } from "@/types/worker";
+import WorkerDocumentsTableClient from "./worker-documents-table-client";
 
-import DeleteConfirmButton from "./delete-confirm-button";
-import DownloadButton from "./download-button";
-
-type WorkerDocumentsTableProps = {
-  documents: WorkerDocumentModel[];
+type Props = {
+  data: WorkerDocumentModel[];
 };
 
-export default function WorkerDocumentsTable({
-  documents,
-}: WorkerDocumentsTableProps) {
-  const t = useTranslations("workerDocuments.table");
-
-  if (!documents.length) {
-    return <p className="text-sm text-muted-foreground">{t("noResults")}</p>;
-  }
+export default async function WorkerDocumentsTable({ data }: Props) {
+  const t = await getTranslations("workerDocuments.table");
+  const isUser = await isRoleUser();
 
   return (
-    <div className="rounded-md border border-border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted">
-          <tr>
-            <th className="px-4 py-2 text-left">{t("headers.0")}</th>
-            <th className="px-4 py-2 text-left">{t("headers.1")}</th>
-            <th className="px-4 py-2 text-left">{t("headers.2")}</th>
-            <th className="px-4 py-2 text-left">{t("headers.3")}</th>
-            <th className="px-4 py-2 text-left">{t("headers.4")}</th>
-            <th className="px-4 py-2">{t("headers.5")}</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {documents.map((item) => (
-            <tr key={item.id} className="border-t">
-              <td className="px-4 py-2 font-medium">
-                {item.worker_document_types.name}
-              </td>
-              <td className="px-4 py-2 font-medium overflow-hidden text-ellipsis text-nowrap max-w-0 w-full">
-                {item.file_name}
-              </td>
-              <td className="px-4 py-2 text-muted-foreground text-nowrap">
-                {new Date(item.created_at).toLocaleDateString()}
-              </td>
-              <td className="px-4 py-2 text-muted-foreground text-nowrap">
-                {item.expiration_date
-                  ? new Date(item.expiration_date).toLocaleDateString()
-                  : "-"}
-              </td>
-              <td className="px-4 py-2 text-muted-foreground text-nowrap">
-                <DocumentStatusBadge expirationDate={item.expiration_date} />
-              </td>
-              <td className="px-4 py-2 text-center text-nowrap">
-                <DownloadButton filePath={item.file_path} />
-                <DeleteConfirmButton filePath={item.file_path} id={item.id} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <WorkerDocumentsTableClient
+      data={data}
+      isUser={isUser}
+      labels={{
+        companyDocumentType: t("headers.0"),
+        fileName: t("headers.1"),
+        createdAt: t("headers.2"),
+        expirationDate: t("headers.3"),
+        expirationStatus: t("headers.4"),
+        actions: t("headers.5"),
+        noResults: t("noResults"),
+      }}
+    />
   );
 }

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { isRoleUser } from "@/lib/server/user";
 
-import DeleteTypeButton from "./delete-type-button";
+import DocumentTypesTableClient from "./document-types-table-client";
 
 export type DocumentType = {
   id: string;
@@ -17,37 +17,17 @@ type Props = {
 export default async function DocumentTypesTable({ data }: Props) {
   const t = await getTranslations("workerDocumentTypes.table");
   const isUser = await isRoleUser();
-  if (!data.length) {
-    return <p className="text-sm text-muted-foreground">{t("noResults")}</p>;
-  }
 
   return (
-    <div className="rounded-md border border-border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted">
-          <tr>
-            <th className="px-4 py-2 text-left">{t("headers.0")}</th>
-            <th className="px-4 py-2 text-left">{t("headers.1")}</th>
-            {!isUser && <th className="px-4 py-2">{t("headers.2")}</th>}
-          </tr>
-        </thead>
-
-        <tbody>
-          {data.map((item) => (
-            <tr key={item.id} className="border-t">
-              <td className="px-4 py-2 font-medium">{item.name}</td>
-              <td className="px-4 py-2 text-muted-foreground text-nowrap">
-                {new Date(item.created_at).toLocaleDateString()}
-              </td>
-              {!isUser && (
-                <td className="px-4 py-2 text-center">
-                  <DeleteTypeButton id={item.id} />
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DocumentTypesTableClient
+      data={data}
+      isUser={isUser}
+      labels={{
+        name: t("headers.0"),
+        createdAt: t("headers.1"),
+        actions: t("headers.2"),
+        noResults: t("noResults"),
+      }}
+    />
   );
 }

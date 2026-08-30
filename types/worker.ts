@@ -19,5 +19,5 @@ export type WorkerDocumentModel = {
   file_name: string;
   file_type: string;
   file_path: string;
-  expiration_date: string;
+  expiration_date: string | null;
 };

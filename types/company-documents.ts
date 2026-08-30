@@ -4,7 +4,7 @@ export type CompanyDocumentModel = {
   created_at: string;
   company_document_types: { id: string; name: string };
   file_name: string;
-  expiration_date: string;
+  expiration_date: string | null;
   file_type: string;
   file_path: string;
 };

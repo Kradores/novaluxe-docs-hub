@@ -19,7 +19,7 @@ export default async function Page() {
           subtitle={t.has("subtitle") && t("subtitle")}
           title={t("title")}
         />
-        <CompanyDocumentsTable documents={documents ?? []} />
+        <CompanyDocumentsTable data={documents ?? []} />
       </div>
     </div>
   );
