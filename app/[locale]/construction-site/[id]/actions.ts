@@ -4,13 +4,13 @@ import { randomUUID } from "crypto";
 
 import { revalidatePath } from "next/cache";
 
-import { SupabaseServerClient } from "@/integrations/supabase/server";
+import { createSupabaseServerClient } from "@/integrations/supabase/server";
 import { allRoutes } from "@/config/site";
 import { validateCollection } from "@/lib/validate-collection";
 import { deleteFolder } from "@/lib/server/utils";
 
 export const getConstructionSiteById = async (id: string) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data: site, error } = await supabase
     .from("construction_sites")
@@ -24,7 +24,7 @@ export const getConstructionSiteById = async (id: string) => {
 };
 
 export const getValidWorkers = async (workerDocumentTypeIds: string[]) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase
     .from("workers")
@@ -50,7 +50,7 @@ type CreateCollectionInput = {
 };
 
 export async function createCollection(input: CreateCollectionInput) {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const validation = await validateCollection(supabase, {
     companyDocumentIds: input.companyDocumentIds,
@@ -131,7 +131,7 @@ export const deleteCollection = async (id: string) => {
 };
 
 export const deleteCollectionRecord = async (id: string) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { error: zipError } = await supabase
     .from("zip_jobs")
@@ -151,7 +151,7 @@ export const deleteCollectionRecord = async (id: string) => {
 };
 
 export const deleteCollectionStorage = async (id: string) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   await deleteFolder(
     "collection-uploaded-documents",
@@ -166,7 +166,7 @@ export const deleteCollectionStorage = async (id: string) => {
 };
 
 export async function triggerGenerateCollectionZip(collectionId: string) {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { error } = await supabase.from("zip_jobs").insert({
     collection_id: collectionId,

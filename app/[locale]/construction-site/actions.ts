@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
-import { SupabaseServerClient } from "@/integrations/supabase/server";
+import { createSupabaseServerClient } from "@/integrations/supabase/server";
 import { allRoutes } from "@/config/site";
 import { ConstructionSite } from "@/types/construction-site";
 import { deleteCollectionStorage } from "./[id]/actions";
 
 export const getConstructionSites = async () => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase
     .from("construction_sites")
@@ -23,7 +23,7 @@ export const getConstructionSites = async () => {
 export const createConstructionSite = async (name: string) => {
   if (!name.trim()) return;
 
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { error } = await supabase
     .from("construction_sites")
@@ -35,7 +35,7 @@ export const createConstructionSite = async (name: string) => {
 };
 
 export const deleteConstructionSite = async (id: string) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data: collections, error: collectionsError } = await supabase
     .from("document_collections")

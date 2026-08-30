@@ -1,7 +1,7 @@
 "use server";
 
 import { createBrowserSignedUrl } from "@/integrations/supabase/client-signed-url";
-import { SupabaseServerClient } from "@/integrations/supabase/server";
+import { createSupabaseServerClient } from "@/integrations/supabase/server";
 import {
   CollectionZipStatus,
   CompanyDocumentRow,
@@ -12,7 +12,7 @@ import {
 export async function getZipStatus(
   token: string,
 ): Promise<CollectionZipStatus> {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase
     .from("document_collections")
@@ -30,7 +30,7 @@ export async function getZipStatus(
 export const getCollectionPreview = async (
   token: string,
 ): Promise<ShareCollectionPreview> => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data: collection, error: collectionError } = await supabase
     .from("document_collections")
@@ -146,7 +146,7 @@ export const getCollectionPreview = async (
 };
 
 export async function getZipDownloadUrl(token: string) {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
 
   const { data: colData, error: colError } = await supabase
     .from("document_collections")

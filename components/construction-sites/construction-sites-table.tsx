@@ -36,8 +36,8 @@ export default async function ConstructionSitesTable({
           {items.map((item) => (
             <tr key={item.id} className="border-t">
               <td className="px-4 py-2 font-medium">{item.name}</td>
-              <td className="px-4 py-2 text-muted-foreground">
-                {new Date(item.created_at).toDateString()}
+              <td className="px-4 py-2 text-muted-foreground text-nowrap">
+                {new Date(item.created_at).toLocaleDateString()}
               </td>
               <td className="px-4 py-2 text-center">
                 <Link href={`${allRoutes.constructionSite}/${item.id}`}>

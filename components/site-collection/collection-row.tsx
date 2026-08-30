@@ -27,8 +27,8 @@ export default function CollectionTableRow({
     <tr key={collection.id} className="border-t">
       <td className="p-3 font-medium">{collection.name}</td>
       <td className="p-3 text-center">{collection.documents_count}</td>
-      <td className="p-3 text-center">
-        {new Date(collection.expires_at).toDateString()}
+      <td className="p-3 text-center text-nowrap">
+        {new Date(collection.expires_at).toLocaleDateString()}
       </td>
       <td className="p-3">
         {!isUser && !job && (

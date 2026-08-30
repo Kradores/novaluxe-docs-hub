@@ -2,7 +2,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { allRoutes } from "@/config/site";
-import { SupabaseServerClient } from "@/integrations/supabase/server";
+import { createSupabaseServerClient } from "@/integrations/supabase/server";
 
 export async function getRouteName(pathname: string) {
   const t = await getTranslations("nav");
@@ -23,7 +23,7 @@ export const deleteFolder = async (
   bucket: string,
   folder: string,
 ) => {
-  const supabase = await SupabaseServerClient.getInstance();
+  const supabase = await createSupabaseServerClient();
   const storage = supabase.storage.from(bucket);
 
   let offset = 0;

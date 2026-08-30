@@ -42,12 +42,12 @@ export default function WorkerDocumentsTable({
               <td className="px-4 py-2 font-medium overflow-hidden text-ellipsis text-nowrap max-w-0 w-full">
                 {item.file_name}
               </td>
-              <td className="px-4 py-2 text-muted-foreground">
-                {new Date(item.created_at).toDateString()}
+              <td className="px-4 py-2 text-muted-foreground text-nowrap">
+                {new Date(item.created_at).toLocaleDateString()}
               </td>
-              <td className="px-4 py-2 text-muted-foreground">
+              <td className="px-4 py-2 text-muted-foreground text-nowrap">
                 {item.expiration_date
-                  ? new Date(item.expiration_date).toDateString()
+                  ? new Date(item.expiration_date).toLocaleDateString()
                   : "-"}
               </td>
               <td className="px-4 py-2 text-muted-foreground text-nowrap">
