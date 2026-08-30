@@ -66,7 +66,7 @@ export const CollectionUpload = memo(({ attachments, dispatch }: Props) => {
         {t("addAttachments")}
       </Button>
 
-      <div className="max-h-48 overflow-y-auto space-y-1 rounded-lg border border-border p-3 bg-secondary/30">
+      <div className="w-full min-w-0 max-h-90 overflow-y-auto space-y-1 rounded-lg border border-border p-3 bg-secondary/30">
         {attachments.size === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             {t("noAttachments")}
@@ -107,7 +107,7 @@ const AttachmentItem = memo(
 
     return (
       <div className="grid rounded-lg overflow-hidden">
-        <div className="flex items-center gap-3 p-2 rounded-lg bg-secondary/50 col-start-1 row-start-1">
+        <div className="flex min-w-0 items-center gap-3 p-2 rounded-lg bg-secondary/50 col-start-1 row-start-1">
           <Paperclip className="h-4 w-4 text-muted-foreground shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm truncate">

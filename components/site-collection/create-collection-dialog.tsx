@@ -127,7 +127,7 @@ const CreateCollectionDialog = memo(
         <DialogTrigger asChild>
           <Button onClick={() => setOpen(true)}>{t("openDialogLabel")}</Button>
         </DialogTrigger>
-        <DialogContent className="max-w-full sm:max-w-2xl w-fit">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl min-w-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
           </DialogHeader>
@@ -144,7 +144,7 @@ const CreateCollectionDialog = memo(
             <DatePicker value={expiresAt} onValueChange={setExpiresAt} />
           </div>
 
-          <Tabs defaultValue="company">
+          <Tabs className="min-w-0" defaultValue="company">
             <TabsList className="grid grid-cols-4 gap-3">
               <TabsTrigger value="company">
                 {t("tabs.company.trigger")}
@@ -168,7 +168,7 @@ const CreateCollectionDialog = memo(
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent className="max-h-48 overflow-y-auto" value="company">
+            <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="company">
               {companyDocuments.map((doc) => (
                 <label
                   key={doc.id}
@@ -195,7 +195,7 @@ const CreateCollectionDialog = memo(
               ))}
             </TabsContent>
 
-            <TabsContent className="max-h-48 overflow-y-auto" value="types">
+            <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="types">
               {workerDocumentTypes.map((type) => (
                 <label
                   key={type.id}
@@ -220,7 +220,7 @@ const CreateCollectionDialog = memo(
                 <Spinner className="w-4 h-4" />
               </TabsContent>
             ) : (
-              <TabsContent className="max-h-48 overflow-y-auto" value="workers">
+              <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="workers">
                 <WorkersTabContent
                   setWorkerIds={setWorkerIds}
                   validSelectedWorkerIds={validSelectedWorkerIds}
@@ -230,7 +230,7 @@ const CreateCollectionDialog = memo(
               </TabsContent>
             )}
 
-            <TabsContent className="space-y-3" value="attachments">
+            <TabsContent className="w-full min-w-0 space-y-3" value="attachments">
               <CollectionUpload attachments={attachments} dispatch={dispatch} />
             </TabsContent>
           </Tabs>

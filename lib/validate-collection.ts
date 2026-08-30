@@ -49,9 +49,17 @@ export const validateCollection = async (
     if (error) throw error;
 
     if (!count || count === 0) {
+      const {data: worker, error: workerError} = await supabase
+      .from("workers")
+      .select<string, { full_name: string }>("full_name")
+      .eq("id", workerId)
+      .single();
+
+      if (workerError) throw workerError;
+
       return {
         valid: false,
-        message: `Worker ${workerId} has no valid documents for the selected document types.`,
+        message: `Worker ${worker.full_name} has no valid documents for the selected document types.`,
       };
     }
   }
