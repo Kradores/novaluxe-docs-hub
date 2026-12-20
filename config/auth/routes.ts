@@ -10,3 +10,7 @@ export const PUBLIC_ROUTES = [
 export const AUTH_ROUTES = [allRoutes.login];
 
 export const PROTECTED_ROUTE_PREFIXES = [];
+
+// Only the single-token share route is public; do not expose arbitrary subpaths.
+export const isSharePath = (pathname: string): boolean =>
+  /^\/share\/[^/]+\/?$/.test(pathname);

@@ -1,126 +1,122 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
 import { FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { CheckAndDownloadButton } from "@/components/site-collection/check-collection-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
+import type { ShareDocument, ShareDocumentGroup } from "@/types/site-collection";
 import { getCollectionPreview } from "./actions";
 
-type Props = {
-  params: Promise<{ token: string }>;
+// A bearer-token page should not be indexed or leak the token via a referrer.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
 };
 
+type Props = { params: Promise<{ token: string }> };
+
+const DocumentCard = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Card className="bg-card border-border">
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2 font-serif text-lg text-foreground">
+        <FileText className="h-5 w-5 shrink-0 text-primary" />
+        {title}
+      </CardTitle>
+    </CardHeader>
+    <CardContent>{children}</CardContent>
+  </Card>
+);
+
+const DocumentItem = ({ documentType, fileName }: { documentType?: string; fileName: string }) => (
+  <li className="flex min-w-0 items-center gap-3 rounded-lg bg-secondary/30 p-3">
+    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+    <div className="min-w-0 flex-1">
+      {documentType && (
+        <p className="truncate text-sm font-medium text-foreground" title={documentType}>
+          {documentType}
+        </p>
+      )}
+      <p className="truncate text-sm text-muted-foreground" title={fileName}>{fileName}</p>
+    </div>
+  </li>
+);
+
+const DocumentList = ({ documents }: { documents: ShareDocument[] }) => (
+  <ul className="space-y-2">
+    {documents.map((doc) => (
+      <DocumentItem key={doc.id} documentType={doc.documentType} fileName={doc.fileName} />
+    ))}
+  </ul>
+);
+
+const GroupList = ({ groups }: { groups: ShareDocumentGroup[] }) => (
+  <div className="space-y-4">
+    {groups.map((group) => (
+      <div key={group.id} className="flex min-w-0 flex-col gap-3 rounded-lg border border-secondary p-3">
+        <p className="break-words font-serif text-foreground">{group.name}</p>
+        <DocumentList documents={group.documents} />
+      </div>
+    ))}
+  </div>
+);
+
 export default async function ShareCollectionPage({ params }: Props) {
+  await connection();
   const t = await getTranslations("share");
   const { token } = await params;
-  const collection = await getCollectionPreview(token);
+  // This request loads both the preview and current ZIP status automatically.
+  const result = await getCollectionPreview(token);
+
+  if (result.status !== "available") {
+    return (
+      <section className="mx-auto w-full max-w-xl p-8 text-center" role="status">
+        <h1 className="font-serif text-xl font-semibold">
+          {t(result.status === "expired" ? "collectionExpired" :
+            result.status === "notFound" ? "collectionNotFound" : "loadError")}
+        </h1>
+        {result.status === "expired" && (
+          <p className="mt-3 text-sm text-muted-foreground">{t("collectionExpiredDescription")}</p>
+        )}
+      </section>
+    );
+  }
+
+  const { preview } = result;
+  const isEmpty = !preview.companyDocuments.length && !preview.workerDocuments.length &&
+    !preview.machineryDocuments.length && !preview.uploadedDocuments.length;
 
   return (
-    <main className="min-h-screen bg-background min-w-[50%]">
-      <div className="max-w-4xl mx-auto p-10 space-y-10">
-        {/* Documents List */}
-        <CheckAndDownloadButton token={token} />
-        {!!collection.companyDocuments.length && (
-          <Card className="bg-card border-border mb-6">
-            <CardHeader>
-              <CardTitle className="font-serif text-lg text-foreground flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                {t("company.title")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {collection.companyDocuments.map((doc) => (
-                  <li
-                    key={doc.id}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30"
-                  >
-                    <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate text-foreground">
-                        {doc.documentType}
-                      </p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {doc.fileName}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+    <section className="min-h-screen w-full min-w-0 bg-background">
+      <CheckAndDownloadButton key={token} token={token} initialStatus={result.zipStatus}>
+        <h1 className="break-words text-center font-serif text-2xl font-semibold">{result.name}</h1>
+        {isEmpty && <p className="text-center text-sm text-muted-foreground">{t("noDocuments")}</p>}
+        {!!preview.companyDocuments.length && (
+          <DocumentCard title={t("company.title")}>
+            <DocumentList documents={preview.companyDocuments} />
+          </DocumentCard>
         )}
-        {!!collection.workerDocuments.length && (
-          <Card className="bg-card border-border mb-6">
-            <CardHeader>
-              <CardTitle className="font-serif text-lg text-foreground flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                {t("workers.title")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-10">
-              {collection.workerDocuments.map((worker, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col gap-3 p-3 rounded-lg border border-secondary"
-                >
-                  <p className="font-serif text-foreground flex items-center gap-2">
-                    {worker.workerName}
-                  </p>
-                  <ul className="space-y-2">
-                    {worker.documents.map((doc) => (
-                      <li
-                        key={doc.id}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30"
-                      >
-                        <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate text-foreground">
-                            {doc.documentType}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {doc.fileName}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        {!!preview.workerDocuments.length && (
+          <DocumentCard title={t("workers.title")}>
+            <GroupList groups={preview.workerDocuments} />
+          </DocumentCard>
+        )}
+        {!!preview.machineryDocuments.length && (
+          <DocumentCard title={t("machinery.title")}>
+            <GroupList groups={preview.machineryDocuments} />
+          </DocumentCard>
+        )}
+        {!!preview.uploadedDocuments.length && (
+          <DocumentCard title={t("attachments.title")}>
+            <ul className="space-y-2">
+              {preview.uploadedDocuments.map((doc) => (
+                <DocumentItem key={doc.id} fileName={doc.file_name} />
               ))}
-            </CardContent>
-          </Card>
+            </ul>
+          </DocumentCard>
         )}
-        {!!collection.uploadedDocuments.length && (
-          <Card className="bg-card border-border mb-6">
-            <CardHeader>
-              <CardTitle className="font-serif text-lg text-foreground flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                {t("attachments.title")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {collection.uploadedDocuments.map((doc) => (
-                  <li
-                    key={doc.id}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30"
-                  >
-                    <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate text-foreground">
-                        {"-"}
-                      </p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {doc.file_name}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </main>
+      </CheckAndDownloadButton>
+    </section>
   );
 }

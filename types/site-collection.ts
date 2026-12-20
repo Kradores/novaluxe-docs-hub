@@ -1,26 +1,36 @@
 export type CollectionZipStatus = "idle" | "processing" | "ready" | "failed";
 
-export type ShareCollectionPreview = {
-  companyDocuments: {
-    id: string;
-    documentType: string;
-    fileName: string;
-  }[];
+export type ShareZipStatus = CollectionZipStatus | "notFound" | "expired" | "error";
 
-  workerDocuments: {
-    workerName: string;
-    documents: {
-      id: string;
-      documentType: string;
-      fileName: string;
-    }[];
-  }[];
-
-  uploadedDocuments: {
-    id: string;
-    file_name: string;
-  }[];
+export type CollectionManifestDocument = {
+  category: "company" | "worker" | "machinery" | "attachment";
+  id: string;
+  entity_id: string | null;
+  entity_name: string | null;
+  document_type_id: string | null;
+  document_type_name: string | null;
+  file_name: string;
+  file_path: string;
+  file_size: number;
 };
+
+export type ShareDocument = { id: string; documentType: string; fileName: string };
+export type ShareDocumentGroup = { id: string; name: string; documents: ShareDocument[] };
+
+export type ShareCollectionPreview = {
+  companyDocuments: ShareDocument[];
+  workerDocuments: ShareDocumentGroup[];
+  machineryDocuments: ShareDocumentGroup[];
+  uploadedDocuments: { id: string; file_name: string }[];
+};
+
+export type ShareCollectionResult =
+  | { status: "available"; name: string; zipStatus: CollectionZipStatus; preview: ShareCollectionPreview }
+  | { status: "notFound" | "expired" | "error" };
+
+export type ZipDownloadResult =
+  | { success: true; url: string }
+  | { success: false; status: ShareZipStatus };
 
 export type CollectionWorker = {
   id: string;

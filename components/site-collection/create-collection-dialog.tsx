@@ -102,7 +102,8 @@ const CreateCollectionDialog = memo(
     const hasContent =
       companyDocIds.length > 0 ||
       validSelectedWorkerIds.length > 0 ||
-      validSelectedMachineIds.length > 0;
+      validSelectedMachineIds.length > 0 ||
+      attachments.size > 0;
 
     const incompleteWorkers = workerDocTypeIds.length > 0 && validSelectedWorkerIds.length === 0;
     const incompleteMachinery = machineryDocTypeIds.length > 0 && validSelectedMachineIds.length === 0;

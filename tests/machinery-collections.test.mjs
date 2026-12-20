@@ -31,7 +31,7 @@ const hooks = registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { createCollection } = await import("../app/[locale]/construction-site/[id]/actions.ts");
+const { createCollection, triggerGenerateCollectionZip } = await import("../app/[locale]/construction-site/[id]/actions.ts");
 const { getMachineDocumentWarnings, getValidSelectedIds } = await import("../lib/collection-selection.ts");
 const { useFetchCollectionEntities } = await import("../hooks/use-fetch-collection-entities.ts");
 const { default: useFetchMachines } = await import("../hooks/use-fetch-machines.ts");
@@ -104,6 +104,23 @@ test("mixed collection forwards existing company, worker, attachment selections 
   assert.equal(Object.hasOwn(args, "unexpected"), false);
 });
 
+test("attachment-only collection forwards the attachment count with empty catalog selections", async () => {
+  const result = await createCollection({
+    ...input(),
+    machineryDocumentTypeIds: [],
+    machineIds: [],
+    attachmentsCount: 2,
+  });
+  assert.deepEqual(result, { success: true, collectionId });
+  const [, args] = fixture.calls[0];
+  assert.deepEqual(args.p_company_document_ids, []);
+  assert.deepEqual(args.p_worker_document_type_ids, []);
+  assert.deepEqual(args.p_worker_ids, []);
+  assert.deepEqual(args.p_machinery_document_type_ids, []);
+  assert.deepEqual(args.p_machine_ids, []);
+  assert.equal(args.p_attachments_count, 2);
+});
+
 test("invalid inputs are rejected without invoking the database", async () => {
   for (const invalid of [
     null, {}, { ...input(), name: "   " }, { ...input(), siteId: "bad" },
@@ -127,6 +144,24 @@ test("regular and roleless users are denied; database denial remains authoritati
   fixture.role = "admin";
   fixture.result = { data: null, error: { code: "42501" } };
   assert.deepEqual(await createCollection(input()), { success: false, error: "errorForbidden" });
+});
+
+test("ZIP generation requires a valid collection ID and admin role", async () => {
+  for (const role of ["user", undefined]) {
+    fixture.role = role;
+    await assert.rejects(() => triggerGenerateCollectionZip(collectionId), /Forbidden/);
+  }
+  fixture.role = "admin";
+  await assert.rejects(() => triggerGenerateCollectionZip("invalid"), /Invalid collection/);
+  assert.deepEqual(fixture.calls, []);
+  fixture.client.from = (table) => ({
+    async insert(payload) {
+      fixture.calls.push([table, payload]);
+      return { error: null };
+    },
+  });
+  await triggerGenerateCollectionZip(collectionId);
+  assert.deepEqual(fixture.calls, [["zip_jobs", { collection_id: collectionId, status: "pending", progress: 0 }]]);
 });
 
 test("RPC validation errors map to translated keys without exposing arbitrary database text", async () => {

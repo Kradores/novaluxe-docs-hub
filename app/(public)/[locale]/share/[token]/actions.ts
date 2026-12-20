@@ -1,170 +1,115 @@
 "use server";
 
-import { createBrowserSignedUrl } from "@/integrations/supabase/client-signed-url";
-import { createSupabaseServerClient } from "@/integrations/supabase/server";
-import {
+import { createSupabaseAdminClient } from "@/integrations/supabase/admin";
+import { isUuid } from "@/lib/machinery-documents";
+import { buildSharePreview } from "@/lib/share-collection";
+import type {
+  CollectionManifestDocument,
   CollectionZipStatus,
-  CompanyDocumentRow,
-  ShareCollectionPreview,
-  WorkerDocumentRow,
+  ShareCollectionResult,
+  ShareZipStatus,
+  ZipDownloadResult,
 } from "@/types/site-collection";
 
-export async function getZipStatus(
-  token: string,
-): Promise<CollectionZipStatus> {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase
-    .from("document_collections")
-    .select<string, { zip_status: CollectionZipStatus }>("zip_status")
-    .eq("share_token", token)
-    .single();
-
-  if (error || !data) {
-    return "failed";
-  }
-
-  return data.zip_status;
-}
-
-export const getCollectionPreview = async (
-  token: string,
-): Promise<ShareCollectionPreview> => {
-  const supabase = await createSupabaseServerClient();
-
-  const { data: collection, error: collectionError } = await supabase
-    .from("document_collections")
-    .select(
-      `
-        id,
-        name,
-        collection_company_documents(company_document_id),
-        collection_worker_document_types(worker_document_type_id),
-        collection_workers(worker_id)
-      `,
-    )
-    .eq("share_token", token)
-    .single();
-
-  if (collectionError || !collection) {
-    throw new Error("Collection not found");
-  }
-
-  const { data: companyDocuments, error: companyDocsError } =
-    (await supabase.rpc("get_active_company_documents", {
-      company_document_ids: collection.collection_company_documents.map<string>(
-        (v) => v.company_document_id,
-      ),
-    })) as { data: CompanyDocumentRow[] | null; error: unknown };
-
-  if (companyDocsError) {
-    throw companyDocsError;
-  }
-
-  const { data: workerDocuments, error: workerDocsError } = (await supabase.rpc(
-    "get_active_worker_documents",
-    {
-      worker_ids: collection.collection_workers.map<string>((v) => v.worker_id),
-      worker_document_type_ids:
-        collection.collection_worker_document_types.map<string>(
-          (v) => v.worker_document_type_id,
-        ),
-    },
-  )) as { data: WorkerDocumentRow[] | null; error: unknown };
-
-  if (workerDocsError) {
-    throw workerDocsError;
-  }
-
-  const { data: uploadedDocuments, error: uploadedDocsError } = await supabase
-    .from("collection_uploaded_documents")
-    .select<
-      string,
-      { id: string; file_name: string; file_path: string }
-    >("id, file_name, file_path")
-    .eq("document_collection_id", collection.id);
-
-  if (uploadedDocsError) {
-    throw uploadedDocsError;
-  }
-
-  const companyDocs = companyDocuments ?? [];
-  const workerDocs = workerDocuments ?? [];
-  const uploadedDocs = uploadedDocuments ?? [];
-
-  const companyGrouped = Object.values(
-    companyDocs.reduce<
-      Record<string, { id: string; documentType: string; fileName: string }>
-    >((acc, doc) => {
-      acc[doc.document_type_name] ??= {
-        id: doc.id,
-        documentType: doc.document_type_name,
-        fileName: doc.file_name,
-      };
-      return acc;
-    }, {}),
-  );
-
-  const workerGrouped = Object.values(
-    workerDocs.reduce<
-      Record<
-        string,
-        {
-          workerName: string;
-          documents: Record<
-            string,
-            { id: string; documentType: string; fileName: string }
-          >;
-        }
-      >
-    >((acc, doc) => {
-      acc[doc.worker_name] ??= {
-        workerName: doc.worker_name,
-        documents: {},
-      };
-
-      acc[doc.worker_name].documents[doc.document_type_name] ??= {
-        id: doc.id,
-        documentType: doc.document_type_name,
-        fileName: doc.file_name,
-      };
-
-      return acc;
-    }, {}),
-  ).map((w) => ({
-    workerName: w.workerName,
-    documents: Object.values(w.documents),
-  }));
-
-  const uploadedGrouped = uploadedDocs;
-
-  return {
-    companyDocuments: companyGrouped,
-    workerDocuments: workerGrouped,
-    uploadedDocuments: uploadedGrouped,
-  };
+type SharedCollection = {
+  id: string;
+  name: string;
+  expires_at: string;
+  zip_status: CollectionZipStatus;
+  zip_path: string | null;
 };
 
-export async function getZipDownloadUrl(token: string) {
-  const supabase = await createSupabaseServerClient();
+type ShareLookup =
+  | { status: "available"; collection: SharedCollection }
+  | { status: "notFound" | "expired" | "error" };
 
-  const { data: colData, error: colError } = await supabase
+// The unguessable share token is the authorization credential. Never accept
+// a collection ID or storage path from a public caller. Do not widen table RLS.
+const findSharedCollection = async (token: string): Promise<ShareLookup> => {
+  if (!isUuid(token)) return { status: "notFound" };
+
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
     .from("document_collections")
-    .select("id, zip_status, zip_path, expires_at")
+    .select<string, SharedCollection>("id, name, expires_at, zip_status, zip_path")
     .eq("share_token", token)
-    .single();
+    .maybeSingle();
 
-  if (colError || !colData) {
-    throw new Error("Collection not found");
+  if (error) return { status: "error" };
+  if (!data) return { status: "notFound" };
+
+  const expiry = Date.parse(data.expires_at);
+  if (!Number.isFinite(expiry)) return { status: "error" };
+  if (expiry <= Date.now()) return { status: "expired" };
+  return { status: "available", collection: data };
+};
+
+const getCollectionZipStatus = (collection: SharedCollection): CollectionZipStatus => {
+  if (collection.zip_status === "ready" && collection.zip_path !== `collections/${collection.id}.zip`) {
+    return "failed";
   }
+  return collection.zip_status;
+};
 
-  if (colData.zip_status !== "ready") {
-    throw new Error("ZIP not ready");
+export const getZipStatus = async (token: string): Promise<ShareZipStatus> => {
+  try {
+    const result = await findSharedCollection(token);
+    return result.status === "available" ? getCollectionZipStatus(result.collection) : result.status;
+  } catch {
+    return "error";
   }
+};
 
-  return await createBrowserSignedUrl(
-    "documents",
-    colData.zip_path,
-    60 * 10,
-  );
-}
+export const getCollectionPreview = async (token: string): Promise<ShareCollectionResult> => {
+  try {
+    const result = await findSharedCollection(token);
+    if (result.status !== "available") return result;
+
+    const { collection } = result;
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase.rpc("get_collection_document_manifest", {
+      p_collection_id: collection.id,
+    });
+    if (error || !Array.isArray(data)) return { status: "error" };
+    if (Date.parse(collection.expires_at) <= Date.now()) return { status: "expired" };
+
+    return {
+      status: "available",
+      name: collection.name,
+      zipStatus: getCollectionZipStatus(collection),
+      preview: buildSharePreview(data as CollectionManifestDocument[]),
+    };
+  } catch {
+    return { status: "error" };
+  }
+};
+
+export const getZipDownloadUrl = async (token: string): Promise<ZipDownloadResult> => {
+  try {
+    const result = await findSharedCollection(token);
+    if (result.status !== "available") return { success: false, status: result.status };
+
+    const { collection } = result;
+    const status = getCollectionZipStatus(collection);
+    if (status !== "ready") return { success: false, status };
+
+    // Do not allow a freshly signed URL to outlive the collection's expiry.
+    const expiresIn = Math.min(600, Math.floor((Date.parse(collection.expires_at) - Date.now()) / 1000));
+    if (expiresIn < 1) return { success: false, status: "expired" };
+
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase.storage
+      .from("documents")
+      .createSignedUrl(`collections/${collection.id}.zip`, expiresIn, { download: true });
+
+    if (error || !data) return { success: false, status: "error" };
+    if (Date.parse(collection.expires_at) <= Date.now()) return { success: false, status: "expired" };
+
+    return {
+      success: true,
+      url: data.signedUrl.replace(process.env.SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_URL!),
+    };
+  } catch {
+    return { success: false, status: "error" };
+  }
+};

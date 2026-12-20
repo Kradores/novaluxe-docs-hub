@@ -407,7 +407,30 @@
     "collectionExpiredDescription": "The shared link is no longer valid. Please contact the sender for a new link.",
     "downloading": "Preparing file...",
     "downloadAll": "Download as ZIP",
-    "downloadError": "Error downloading documents"
+    "downloadError": "Error downloading documents",
+    "company": {
+      "title": "Company documents"
+    },
+    "workers": {
+      "title": "Worker documents"
+    },
+    "machinery": {
+      "title": "Machinery documents"
+    },
+    "attachments": {
+      "title": "Additional documents"
+    },
+    "checkAgain": "Check again",
+    "loadError": "Could not load the collection",
+    "noDocuments": "No valid documents are currently available.",
+    "zipStatus": {
+      "idle": "The ZIP file has not been generated yet.",
+      "processing": "The ZIP file is being prepared.",
+      "failed": "The ZIP file is not available. Contact the sender.",
+      "expired": "This collection has expired.",
+      "notFound": "Collection not found.",
+      "error": "Could not check the ZIP file. Try again."
+    }
   },
   "companyDocumentTypes": {
     "title": "Company Document Types",
@@ -511,7 +534,7 @@
       "errorForbidden": "You do not have permission to create collections.",
       "errorIncompleteWorkers": "Select at least one worker for the selected worker document types.",
       "errorIncompleteMachinery": "Select at least one machine for the selected machinery document types.",
-      "errorEmpty": "Select at least one company, worker or machinery document.",
+      "errorEmpty": "Select at least one document or add an attachment.",
       "errorSelectionChanged": "The selected items have changed. Refresh the page and try again.",
       "errorNoValidCompanyDocuments": "None of the selected company documents are valid.",
       "errorNoValidWorkerDocuments": "Worker {name} has no valid documents of the selected types.",

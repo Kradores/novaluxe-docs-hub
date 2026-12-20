@@ -516,7 +516,7 @@
       "errorForbidden": "No tienes permiso para crear colecciones.",
       "errorIncompleteWorkers": "Selecciona al menos un trabajador para los tipos de documentos de trabajador elegidos.",
       "errorIncompleteMachinery": "Selecciona al menos una máquina para los tipos de documentos de maquinaria elegidos.",
-      "errorEmpty": "Selecciona al menos un documento de empresa, trabajador o maquinaria.",
+      "errorEmpty": "Selecciona al menos un documento o añade un documento adicional.",
       "errorSelectionChanged": "Los elementos seleccionados han cambiado. Actualiza la página y vuelve a intentarlo.",
       "errorNoValidCompanyDocuments": "Ninguno de los documentos de empresa seleccionados es válido.",
       "errorNoValidWorkerDocuments": "El trabajador {name} no tiene documentos válidos de los tipos seleccionados.",
@@ -571,6 +571,20 @@
     },
     "attachments": {
       "title": "Documentos Adicionales"
+    },
+    "machinery": {
+      "title": "Documentos de Maquinaria"
+    },
+    "checkAgain": "Comprobar de nuevo",
+    "loadError": "No se pudo cargar la colección",
+    "noDocuments": "No hay documentos válidos disponibles en este momento.",
+    "zipStatus": {
+      "idle": "El archivo ZIP aún no se ha generado.",
+      "processing": "Se está preparando el archivo ZIP.",
+      "failed": "El archivo ZIP no está disponible. Contacta con el remitente.",
+      "expired": "Esta colección ha expirado.",
+      "notFound": "Colección no encontrada.",
+      "error": "No se pudo comprobar el archivo ZIP. Inténtalo de nuevo."
     }
   }
 }

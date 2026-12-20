@@ -151,7 +151,7 @@ begin
 
   -- Exercise business errors without permitting any collection rows to survive.
   cases := jsonb_build_array(
-    jsonb_build_object('error', 'COLLECTION_EMPTY', 'attachments', 1),
+    jsonb_build_object('error', 'COLLECTION_EMPTY', 'attachments', 0),
     jsonb_build_object('error', 'COLLECTION_INCOMPLETE_MACHINERY', 'types', machinery_types),
     jsonb_build_object('error', 'COLLECTION_INCOMPLETE_MACHINERY', 'machines', machine_ids),
     jsonb_build_object('error', 'COLLECTION_INCOMPLETE_WORKERS', 'worker_types', worker_types),

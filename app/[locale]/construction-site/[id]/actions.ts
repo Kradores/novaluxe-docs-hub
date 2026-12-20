@@ -141,6 +141,10 @@ export const deleteCollectionStorage = async (id: string) => {
 };
 
 export async function triggerGenerateCollectionZip(collectionId: string) {
+  if (!isUuid(collectionId)) throw new Error("Invalid collection");
+  const role = await getUserRoleName();
+  if (role !== "admin" && role !== "super_admin") throw new Error("Forbidden");
+
   const supabase = await createSupabaseServerClient();
 
   const { error } = await supabase.from("zip_jobs").insert({
