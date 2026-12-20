@@ -11,6 +11,7 @@ export const allRoutes = {
   companyDocumentTypes: "/company-document-types",
   companyDocuments: "/company-documents",
   workerDocumentTypes: "/worker-document-types",
+  machineryDocumentTypes: "/machinery-document-types",
   worker: "/worker",
   constructionSite: "/construction-site",
   users: "/users",

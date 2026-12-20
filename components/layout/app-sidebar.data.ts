@@ -1,5 +1,6 @@
 import {
   Building2,
+  FileCog,
   FileType,
   FileUser,
   IdCard,
@@ -38,6 +39,11 @@ export const getDocTypeRoutes = async (): Promise<NavigationItemProps[]> => {
       label: t("workerDocumentTypes"),
       href: allRoutes.workerDocumentTypes,
       icon: FileUser,
+    },
+    {
+      label: t("machineryDocumentTypes"),
+      href: allRoutes.machineryDocumentTypes,
+      icon: FileCog,
     },
   ];
 };

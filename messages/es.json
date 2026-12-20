@@ -45,7 +45,8 @@
     "constructionSite": "Obras",
     "settings": "Configuración",
     "users": "Usuarios",
-    "home": "Novaluxe Dynamics"
+    "home": "Novaluxe Dynamics",
+    "machineryDocumentTypes": "Tipos Doc. Maquinaria"
   },
   "auth": {
     "login": "Iniciar Sesión",
@@ -128,6 +129,11 @@
       "title": "Tipos de Documentos de Trabajador",
       "description": "Gestionar tipos de documentos de trabajador",
       "submit": "Gestionar tipos de documentos de trabajador"
+    },
+    "machinery": {
+      "title": "Tipos de Documentos de Maquinaria",
+      "description": "Gestionar tipos de documentos de maquinaria",
+      "submit": "Gestionar tipos de maquinaria"
     }
   },
   "companyDocumentTypes": {
@@ -181,6 +187,47 @@
         "Fecha de creación",
         "Acciones"
       ]
+    }
+  },
+  "machineryDocumentTypes": {
+    "title": "Tipos de Documentos de Maquinaria",
+    "create": {
+      "openDialogLabel": "Añadir",
+      "title": "Añadir tipo de documento",
+      "description": "Añadir un nuevo tipo de documento de maquinaria",
+      "placeholder": "Nombre del tipo de documento",
+      "cancel": "Cancelar",
+      "submit": "Crear",
+      "success": "Tipo de documento creado",
+      "errorInvalidName": "Introduce el nombre del tipo de documento.",
+      "errorDuplicate": "Ya existe un tipo de documento de maquinaria con este nombre.",
+      "errorForbidden": "No tienes permiso para crear tipos de documentos.",
+      "error": "No se pudo crear el tipo de documento."
+    },
+    "delete": {
+      "title": "Eliminar tipo de documento",
+      "description": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "buttonLabel": "Eliminar {name}",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar",
+      "success": "Tipo de documento eliminado",
+      "errorInUse": "Este tipo de documento está en uso en un documento o una colección.",
+      "errorForbidden": "No tienes permiso para eliminar tipos de documentos.",
+      "errorNotFound": "El tipo de documento ya no existe o no es accesible.",
+      "error": "No se pudo eliminar el tipo de documento."
+    },
+    "table": {
+      "noResults": "No se encontraron tipos de documentos de maquinaria.",
+      "headers": [
+        "Nombre",
+        "Fecha de creación",
+        "Acciones"
+      ],
+      "sortBy": "Ordenar por {column}"
+    },
+    "loadError": {
+      "title": "No se pudieron cargar los tipos de documentos de maquinaria.",
+      "retry": "Reintentar"
     }
   },
   "companyDocuments": {

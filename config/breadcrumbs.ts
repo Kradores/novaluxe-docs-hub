@@ -34,6 +34,11 @@ export const breadcrumbConfig: Record<BreadcrumbRouteType, BreadcrumbResolver> =
       href: allRoutes.workerDocumentTypes,
     },
 
+    machineryDocumentTypes: {
+      staticLabel: "machineryDocumentTypes",
+      href: allRoutes.machineryDocumentTypes,
+    },
+
     companyDocuments: {
       staticLabel: "companyDocuments",
       href: allRoutes.companyDocuments,

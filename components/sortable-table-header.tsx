@@ -10,6 +10,7 @@ type Props = {
   active: boolean;
   direction: SortDirection;
   label: string;
+  ariaLabel?: string;
   className?: string;
   onSort: () => void;
 };
@@ -18,6 +19,7 @@ export default function SortableTableHeader({
   active,
   direction,
   label,
+  ariaLabel,
   className,
   onSort,
 }: Props) {
@@ -40,7 +42,7 @@ export default function SortableTableHeader({
       scope="col"
     >
       <Button
-        aria-label={`Sort by ${label}`}
+        aria-label={ariaLabel ?? `Sort by ${label}`}
         className="-ml-3 h-8 px-3"
         type="button"
         variant="ghost"

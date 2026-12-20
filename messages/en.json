@@ -38,7 +38,11 @@
     "constructionSites": "Construction Sites",
     "settings": "Settings",
     "users": "Users",
-    "home": "Novaluxe Dynamics"
+    "home": "Novaluxe Dynamics",
+    "login": "Sign in",
+    "worker": "Workers",
+    "constructionSite": "Construction Sites",
+    "machineryDocumentTypes": "Machinery Doc. Types"
   },
   "auth": {
     "login": "Login",
@@ -108,7 +112,22 @@
     "createSuccess": "Document type created successfully",
     "deleteSuccess": "Document type deleted successfully",
     "cannotDeleteInUse": "Cannot delete this document type because it has an assigned document",
-    "noTypes": "No document types created"
+    "noTypes": "No document types created",
+    "company": {
+      "title": "Company Document Types",
+      "description": "Manage company document types",
+      "submit": "Manage company document types"
+    },
+    "workers": {
+      "title": "Worker Document Types",
+      "description": "Manage worker document types",
+      "submit": "Manage worker document types"
+    },
+    "machinery": {
+      "title": "Machinery Document Types",
+      "description": "Manage machinery document types",
+      "submit": "Manage machinery document types"
+    }
   },
   "workerDocumentTypes": {
     "title": "Worker Document Types",
@@ -119,7 +138,72 @@
     "createSuccess": "Document type created successfully",
     "deleteSuccess": "Document type deleted successfully",
     "cannotDeleteInUse": "Cannot delete this document type because it is assigned to a worker",
-    "noTypes": "No worker document types created"
+    "noTypes": "No worker document types created",
+    "back": "Back",
+    "create": {
+      "openDialogLabel": "Add",
+      "title": "Add document type",
+      "placeholder": "Document type name",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "success": "Document type created",
+      "error": "Could not create the document type",
+      "description": "Add a new document type"
+    },
+    "delete": {
+      "success": "Document type deleted",
+      "errorInUse": "This document type is in use",
+      "error": "Could not delete the document type"
+    },
+    "table": {
+      "noResults": "No document types found.",
+      "headers": [
+        "Name",
+        "Created at",
+        "Actions"
+      ]
+    }
+  },
+  "machineryDocumentTypes": {
+    "title": "Machinery Document Types",
+    "create": {
+      "openDialogLabel": "Add",
+      "title": "Add document type",
+      "description": "Add a new machinery document type",
+      "placeholder": "Document type name",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "success": "Document type created",
+      "errorInvalidName": "Enter a document type name.",
+      "errorDuplicate": "A machinery document type with this name already exists.",
+      "errorForbidden": "You do not have permission to create document types.",
+      "error": "Could not create the document type."
+    },
+    "delete": {
+      "title": "Delete document type",
+      "description": "Delete \"{name}\"? This action cannot be undone.",
+      "buttonLabel": "Delete {name}",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "success": "Document type deleted",
+      "errorInUse": "This document type is used by a document or collection.",
+      "errorForbidden": "You do not have permission to delete document types.",
+      "errorNotFound": "The document type no longer exists or is not accessible.",
+      "error": "Could not delete the document type."
+    },
+    "table": {
+      "noResults": "No machinery document types found.",
+      "headers": [
+        "Name",
+        "Created at",
+        "Actions"
+      ],
+      "sortBy": "Sort by {column}"
+    },
+    "loadError": {
+      "title": "Could not load machinery document types.",
+      "retry": "Try again"
+    }
   },
   "companyDocuments": {
     "title": "Company Documents",
@@ -227,5 +311,32 @@
     "downloading": "Preparing file...",
     "downloadAll": "Download as ZIP",
     "downloadError": "Error downloading documents"
+  },
+  "companyDocumentTypes": {
+    "title": "Company Document Types",
+    "back": "Back",
+    "create": {
+      "openDialogLabel": "Add",
+      "title": "Add document type",
+      "placeholder": "Document type name",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "success": "Document type created",
+      "error": "Could not create the document type",
+      "description": "Add a new document type"
+    },
+    "delete": {
+      "success": "Document type deleted",
+      "errorInUse": "This document type is in use",
+      "error": "Could not delete the document type"
+    },
+    "table": {
+      "noResults": "No document types found.",
+      "headers": [
+        "Name",
+        "Created at",
+        "Actions"
+      ]
+    }
   }
 }
