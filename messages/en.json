@@ -435,5 +435,119 @@
         "Actions"
       ]
     }
+  },
+  "constructionSite": {
+    "title": "Construction Sites",
+    "back": "Back",
+    "create": {
+      "openDialogLabel": "New site",
+      "title": "Add new site",
+      "description": "Enter a name to create a construction site",
+      "placeholder": "New site name",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "success": "New site created successfully",
+      "error": "Could not create the site"
+    },
+    "delete": {
+      "title": "Delete site",
+      "description": "Are you sure you want to delete this site? This will also delete all associated collections.",
+      "success": "Site deleted successfully",
+      "errorInUse": "This document type is in use",
+      "error": "Could not delete"
+    },
+    "table": {
+      "noResults": "No sites created",
+      "headers": [
+        "Name",
+        "Created at",
+        "Actions"
+      ]
+    }
+  },
+  "constructionSiteDetail": {
+    "create": {
+      "openDialogLabel": "New collection",
+      "title": "New collection",
+      "description": "Select the documents you want to share through a link",
+      "placeholder": "Collection name",
+      "submit": "Create",
+      "success": "Collection created successfully",
+      "error": "Could not create the collection",
+      "tabs": {
+        "company": {
+          "trigger": "Company docs"
+        },
+        "types": {
+          "trigger": "Worker types"
+        },
+        "workers": {
+          "trigger": "Workers",
+          "missing": "Missing ({count})",
+          "expired": "Expired ({count})",
+          "selectTypes": "Select worker document types first.",
+          "noWorkers": "No active workers have the selected document types.",
+          "loadError": "Could not load workers."
+        },
+        "attachments": {
+          "trigger": "Attachments",
+          "addAttachments": "Add documents",
+          "noAttachments": "No attachments"
+        },
+        "machineryTypes": {
+          "trigger": "Machinery types",
+          "noTypes": "No machinery document types available."
+        },
+        "machines": {
+          "trigger": "Machines",
+          "selectTypes": "Select machinery document types first.",
+          "noMachines": "No machines have the selected document types.",
+          "loadError": "Could not load machines.",
+          "missing": "Missing ({count})",
+          "expired": "Expired ({count})"
+        }
+      },
+      "errorInvalidInput": "Enter a valid collection name and a future expiration date.",
+      "errorForbidden": "You do not have permission to create collections.",
+      "errorIncompleteWorkers": "Select at least one worker for the selected worker document types.",
+      "errorIncompleteMachinery": "Select at least one machine for the selected machinery document types.",
+      "errorEmpty": "Select at least one company, worker or machinery document.",
+      "errorSelectionChanged": "The selected items have changed. Refresh the page and try again.",
+      "errorNoValidCompanyDocuments": "None of the selected company documents are valid.",
+      "errorNoValidWorkerDocuments": "Worker {name} has no valid documents of the selected types.",
+      "errorNoValidMachineDocuments": "Machine {name} has no valid documents of the selected types.",
+      "retry": "Retry"
+    },
+    "view": {
+      "buttonTitle": "View documents",
+      "noCollection": "Could not load collection details",
+      "companyDocuments": "Company documents",
+      "none": "None",
+      "workerDocumentTypes": "Worker document types",
+      "workers": "Workers",
+      "attachments": "Attachments",
+      "machineryDocumentTypes": "Machinery document types",
+      "machines": "Machines"
+    },
+    "delete": "Delete collection",
+    "table": {
+      "noCollections": "No collections created",
+      "headers": [
+        "Name",
+        "Documents",
+        "Expires",
+        "Actions"
+      ]
+    },
+    "generate": {
+      "buttonTitle": "Generate archive",
+      "buttonTitleInProgress": "Generating...",
+      "success": "Archive generation started",
+      "error": "Could not start archive generation"
+    },
+    "copyLink": "Copy link",
+    "status": "Status {status}",
+    "checkZip": "Is it ready?",
+    "downloadZip": "Download archive"
   }
 }

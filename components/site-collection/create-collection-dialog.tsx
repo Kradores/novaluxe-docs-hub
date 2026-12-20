@@ -12,6 +12,7 @@ import {
 } from "react";
 import { AlertCircle, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 
 import {
@@ -27,15 +28,18 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/date-picker";
-import { assertDefined, handleErrorToast, toggle } from "@/lib/utils";
+import { handleErrorToast, toggle } from "@/lib/utils";
 import { CollectionWorker } from "@/types/site-collection";
 import useFetchWorkers from "@/hooks/use-fetch-workers";
+import useFetchMachines from "@/hooks/use-fetch-machines";
+import { getValidSelectedIds } from "@/lib/collection-selection";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/config/i18n/navigation";
 import { useConcurrentCollectionUpload } from "@/hooks/use-concurrent-collection-upload";
 import { createCollection } from "@/app/[locale]/construction-site/[id]/actions";
 
 import { CollectionUpload } from "./collection-upload";
+import MachinesTabContent from "./machines-tab-content";
 import { ExpiredDocumentStatusBadge } from "../document-status-badge";
 
 type CreateCollectionDialogProps = {
@@ -47,6 +51,7 @@ type CreateCollectionDialogProps = {
     company_document_types: { id: string; name: string };
   }[];
   workerDocumentTypes: { id: string; name: string }[];
+  machineryDocumentTypes: { id: string; name: string }[];
 };
 
 export type FileWithProgress = {
@@ -59,6 +64,7 @@ const CreateCollectionDialog = memo(
     siteId,
     companyDocuments,
     workerDocumentTypes,
+    machineryDocumentTypes,
   }: CreateCollectionDialogProps) => {
     const router = useRouter();
     const t = useTranslations("constructionSiteDetail.create");
@@ -71,39 +77,80 @@ const CreateCollectionDialog = memo(
     const [companyDocIds, setCompanyDocIds] = useState<string[]>([]);
     const [workerDocTypeIds, setWorkerDocTypeIds] = useState<string[]>([]);
     const [workerIds, setWorkerIds] = useState<string[]>([]);
+    const [machineryDocTypeIds, setMachineryDocTypeIds] = useState<string[]>([]);
+    const [machineIds, setMachineIds] = useState<string[]>([]);
     const [attachments, dispatch] = useReducer(
       attachmentsReducer,
       new Map<string, FileWithProgress>(),
     );
 
-    const { workers, isLoading } = useFetchWorkers(workerDocTypeIds);
+    const workerSelection = useFetchWorkers(workerDocTypeIds);
+    const machineSelection = useFetchMachines(machineryDocTypeIds);
+    const { workers } = workerSelection;
+    const { machines } = machineSelection;
     const { uploadAll } = useConcurrentCollectionUpload();
 
-    const validSelectedWorkerIds = useMemo(() => {
-      const eligibleIds = new Set(workers.map((w) => w.id));
-      return workerIds.filter((id) => eligibleIds.has(id));
-    }, [workers, workerIds]);
+    const validSelectedWorkerIds = useMemo(
+      () => getValidSelectedIds(workers, workerIds),
+      [workers, workerIds],
+    );
+    const validSelectedMachineIds = useMemo(
+      () => getValidSelectedIds(machines, machineIds),
+      [machines, machineIds],
+    );
 
     const hasContent =
       companyDocIds.length > 0 ||
-      (workerDocTypeIds.length > 0 && validSelectedWorkerIds.length > 0);
+      validSelectedWorkerIds.length > 0 ||
+      validSelectedMachineIds.length > 0;
+
+    const incompleteWorkers = workerDocTypeIds.length > 0 && validSelectedWorkerIds.length === 0;
+    const incompleteMachinery = machineryDocTypeIds.length > 0 && validSelectedMachineIds.length === 0;
+    const isLoading = workerSelection.isLoading || machineSelection.isLoading;
+    const hasSelectionError = workerSelection.hasError || machineSelection.hasError;
+
+    const canCreate = Boolean(
+      name.trim() && expiresAt && hasContent && !pending && !isLoading &&
+      !hasSelectionError && !incompleteWorkers && !incompleteMachinery,
+    );
+
+    const handleToggleWorkerType = (id: string) => {
+      setWorkerDocTypeIds((previous) => toggle(previous, id));
+      setWorkerIds([]);
+    };
+
+    const handleToggleMachineryType = (id: string) => {
+      setMachineryDocTypeIds((previous) => toggle(previous, id));
+      setMachineIds([]);
+    };
+
+    const handleOpenChange = (nextOpen: boolean) => {
+      if (!pending) setOpen(nextOpen);
+    };
 
     const handleCreate = () => {
-      assertDefined(expiresAt, "expiresAt");
+      if (!canCreate || !expiresAt) return;
       startTransition(async () => {
         try {
-          const collectionId = await createCollection({
+          const result = await createCollection({
             siteId,
             name,
-            expiresAt: expiresAt,
+            expiresAt,
             companyDocumentIds: companyDocIds,
             workerDocumentTypeIds: workerDocTypeIds,
             workerIds: validSelectedWorkerIds,
+            machineryDocumentTypeIds: machineryDocTypeIds,
+            machineIds: validSelectedMachineIds,
             attachmentsCount: attachments.size,
           });
 
+          if (!result.success) {
+            toast.error("name" in result ? t(result.error, { name: result.name }) : t(result.error));
+            return;
+          }
+
           await uploadAll({
-            collectionId,
+            collectionId: result.collectionId,
             attachments,
             dispatch,
             concurrency: 3,
@@ -111,11 +158,15 @@ const CreateCollectionDialog = memo(
 
           setOpen(false);
           setName("");
+          setExpiresAt(defaultExpirationDate());
           setCompanyDocIds([]);
           setWorkerDocTypeIds([]);
           setWorkerIds([]);
+          setMachineryDocTypeIds([]);
+          setMachineIds([]);
           dispatch({ type: "RESET" });
           router.refresh();
+          toast.success(t("success"));
         } catch (error) {
           handleErrorToast(error);
         }
@@ -123,11 +174,11 @@ const CreateCollectionDialog = memo(
     };
 
     return (
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
           <Button onClick={() => setOpen(true)}>{t("openDialogLabel")}</Button>
         </DialogTrigger>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl min-w-0 overflow-hidden">
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] min-w-0 flex-col overflow-hidden sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
           </DialogHeader>
@@ -137,20 +188,27 @@ const CreateCollectionDialog = memo(
 
           <div className="grid grid-cols-2 gap-3">
             <Input
+              disabled={pending}
+              aria-label={t("placeholder")}
               placeholder={t("placeholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <DatePicker value={expiresAt} onValueChange={setExpiresAt} />
+            <DatePicker
+              value={expiresAt}
+              onValueChange={(date) => { if (!pending) setExpiresAt(date); }}
+            />
           </div>
 
-          <Tabs className="min-w-0" defaultValue="company">
-            <TabsList className="grid grid-cols-4 gap-3">
-              <TabsTrigger value="company">
+          <Tabs className="min-w-0 min-h-0" defaultValue="company">
+            <TabsList className="grid h-auto w-full shrink-0 grid-cols-2 gap-1 sm:grid-cols-3">
+              <TabsTrigger className="min-w-0 whitespace-normal" value="company">
                 {t("tabs.company.trigger")}
               </TabsTrigger>
-              <TabsTrigger value="types">{t("tabs.types.trigger")}</TabsTrigger>
-              <TabsTrigger value="workers">
+              <TabsTrigger className="min-w-0 whitespace-normal" value="types">
+                {t("tabs.types.trigger")}
+              </TabsTrigger>
+              <TabsTrigger className="min-w-0 whitespace-normal" value="workers">
                 {t("tabs.workers.trigger")}
                 {validSelectedWorkerIds.length > 0 && (
                   <Badge className="ml-1 h-5 px-1.5">
@@ -158,7 +216,18 @@ const CreateCollectionDialog = memo(
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger className="gap-1" value="attachments">
+              <TabsTrigger className="min-w-0 whitespace-normal" value="machineryTypes">
+                {t("tabs.machineryTypes.trigger")}
+              </TabsTrigger>
+              <TabsTrigger className="min-w-0 whitespace-normal" value="machines">
+                {t("tabs.machines.trigger")}
+                {validSelectedMachineIds.length > 0 && (
+                  <Badge className="ml-1 h-5 px-1.5">
+                    {validSelectedMachineIds.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger className="min-w-0 gap-1 whitespace-normal" value="attachments">
                 {t("tabs.attachments.trigger")}
                 {attachments.size > 0 && (
                   <Badge className="ml-1 h-5 px-1.5" variant="secondary">
@@ -168,7 +237,7 @@ const CreateCollectionDialog = memo(
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="company">
+            <TabsContent className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto" value="company">
               {companyDocuments.map((doc) => (
                 <label
                   key={doc.id}
@@ -176,15 +245,16 @@ const CreateCollectionDialog = memo(
                 >
                   <Checkbox
                     checked={companyDocIds.includes(doc.id)}
+                    disabled={pending}
                     onCheckedChange={() =>
                       setCompanyDocIds((p) => toggle(p, doc.id))
                     }
                   />
-                  <div>
-                    <p className="text-sm font-medium">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium break-words">
                       {doc.company_document_types.name}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground" title={doc.file_name}>
                       {doc.file_name}
                     </p>
                   </div>
@@ -195,7 +265,7 @@ const CreateCollectionDialog = memo(
               ))}
             </TabsContent>
 
-            <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="types">
+            <TabsContent className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto" value="types">
               {workerDocumentTypes.map((type) => (
                 <label
                   key={type.id}
@@ -203,40 +273,91 @@ const CreateCollectionDialog = memo(
                 >
                   <Checkbox
                     checked={workerDocTypeIds.includes(type.id)}
-                    onCheckedChange={() =>
-                      setWorkerDocTypeIds((p) => toggle(p, type.id))
-                    }
+                    disabled={pending}
+                    onCheckedChange={() => handleToggleWorkerType(type.id)}
                   />
                   <span className="text-sm">{type.name}</span>
                 </label>
               ))}
             </TabsContent>
 
-            {isLoading ? (
-              <TabsContent
-                className="flex justify-center items-center"
-                value="workers"
-              >
-                <Spinner className="w-4 h-4" />
-              </TabsContent>
-            ) : (
-              <TabsContent className="w-full min-w-0 max-h-90 overflow-y-auto" value="workers">
+            <TabsContent className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto" value="workers">
+              {workerSelection.isLoading ? (
+                <div className="flex justify-center p-2" role="status">
+                  <Spinner className="w-4 h-4" />
+                </div>
+              ) : workerSelection.hasError ? (
+                <div className="space-y-2 p-2 text-sm" role="alert">
+                  <p className="text-destructive">{t("tabs.workers.loadError")}</p>
+                  <Button variant="outline" onClick={workerSelection.retry}>{t("retry")}</Button>
+                </div>
+              ) : workers.length === 0 ? (
+                <p className="p-2 text-sm text-muted-foreground">
+                  {t(workerDocTypeIds.length === 0 ? "tabs.workers.selectTypes" : "tabs.workers.noWorkers")}
+                </p>
+              ) : (
                 <WorkersTabContent
                   setWorkerIds={setWorkerIds}
                   validSelectedWorkerIds={validSelectedWorkerIds}
                   workerDocTypeIds={workerDocTypeIds}
                   workers={workers}
+                  disabled={pending}
                 />
-              </TabsContent>
-            )}
+              )}
+            </TabsContent>
 
-            <TabsContent className="w-full min-w-0 space-y-3" value="attachments">
-              <CollectionUpload attachments={attachments} dispatch={dispatch} />
+            <TabsContent className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto" value="machineryTypes">
+              {machineryDocumentTypes.length === 0 && (
+                <p className="p-2 text-sm text-muted-foreground">{t("tabs.machineryTypes.noTypes")}</p>
+              )}
+              {machineryDocumentTypes.map((type) => (
+                <label
+                  key={type.id}
+                  className="flex items-center gap-3 rounded p-2 hover:bg-muted cursor-pointer"
+                >
+                  <Checkbox
+                    checked={machineryDocTypeIds.includes(type.id)}
+                    disabled={pending}
+                    onCheckedChange={() => handleToggleMachineryType(type.id)}
+                  />
+                  <span className="min-w-0 break-words text-sm">{type.name}</span>
+                </label>
+              ))}
+            </TabsContent>
+
+            <TabsContent className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto" value="machines">
+              {machineSelection.isLoading ? (
+                <div className="flex justify-center p-2" role="status">
+                  <Spinner className="w-4 h-4" />
+                </div>
+              ) : machineSelection.hasError ? (
+                <div className="space-y-2 p-2 text-sm" role="alert">
+                  <p className="text-destructive">{t("tabs.machines.loadError")}</p>
+                  <Button variant="outline" onClick={machineSelection.retry}>{t("retry")}</Button>
+                </div>
+              ) : (
+                <MachinesTabContent
+                  machines={machines}
+                  selectedTypeIds={machineryDocTypeIds}
+                  selectedMachineIds={validSelectedMachineIds}
+                  onToggleMachine={(id) => setMachineIds((previous) => toggle(previous, id))}
+                  disabled={pending}
+                />
+              )}
+            </TabsContent>
+
+            <TabsContent className="w-full min-w-0 min-h-0 gap-3 data-[state=active]:flex data-[state=active]:flex-col" value="attachments">
+              <CollectionUpload attachments={attachments} dispatch={dispatch} disabled={pending} />
             </TabsContent>
           </Tabs>
 
+          {!isLoading && !hasSelectionError && (incompleteWorkers || incompleteMachinery) && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {t(incompleteWorkers ? "errorIncompleteWorkers" : "errorIncompleteMachinery")}
+            </p>
+          )}
           <Button
-            disabled={!name || !expiresAt || !hasContent || pending}
+            disabled={!canCreate}
             onClick={handleCreate}
           >
             {pending ? <Spinner /> : t("submit")}
@@ -261,6 +382,7 @@ type WorkersTabContentProps = {
   setWorkerIds: Dispatch<SetStateAction<string[]>>;
   workerDocTypeIds: string[];
   validSelectedWorkerIds: string[];
+  disabled: boolean;
 };
 
 const WorkersTabContent = memo(
@@ -269,6 +391,7 @@ const WorkersTabContent = memo(
     setWorkerIds,
     workerDocTypeIds,
     validSelectedWorkerIds,
+    disabled,
   }: WorkersTabContentProps) => {
     const t = useTranslations("constructionSiteDetail.create");
     const workerMissingCount = useCallback(
@@ -301,15 +424,16 @@ const WorkersTabContent = memo(
           return (
             <label
               key={worker.id}
-              className="flex items-center gap-3 p-2 rounded hover:bg-muted cursor-pointer"
+              className="flex flex-wrap items-center gap-3 p-2 rounded hover:bg-muted cursor-pointer"
             >
               <Checkbox
                 checked={validSelectedWorkerIds.includes(worker.id)}
+                disabled={disabled}
                 onCheckedChange={() =>
                   setWorkerIds((p) => toggle(p, worker.id))
                 }
               />
-              <span className="flex-1 text-sm">{worker.full_name}</span>
+              <span className="min-w-0 flex-1 break-words text-sm">{worker.full_name}</span>
 
               {workerDocTypeIds.length > 0 && missing > 0 && (
                 <span className="text-xs text-amber-500 flex items-center gap-1">

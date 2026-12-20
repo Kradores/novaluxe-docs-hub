@@ -37,9 +37,9 @@ export default function CollectionDetailsDialog({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{collectionName}</DialogTitle>
+            <DialogTitle className="break-words pr-4">{collectionName}</DialogTitle>
           </DialogHeader>
           {children}
         </DialogContent>

@@ -477,7 +477,7 @@
       "description": "Reúne todos los documentos para los cuales deseas crear un enlace",
       "placeholder": "Nombre de la colección",
       "submit": "Crear",
-      "success": "Nueva obra creada correctamente",
+      "success": "Nueva colección creada correctamente",
       "error": "No se pudo crear una nueva colección",
       "tabs": {
         "company": {
@@ -489,14 +489,39 @@
         "workers": {
           "trigger": "Trabajadores",
           "missing": "Faltan ({count})",
-          "expired": "Expirados ({count})"
+          "expired": "Expirados ({count})",
+          "selectTypes": "Selecciona primero los tipos de documentos de trabajador.",
+          "noWorkers": "Ningún trabajador activo tiene los tipos de documentos seleccionados.",
+          "loadError": "No se pudieron cargar los trabajadores."
         },
         "attachments": {
           "trigger": "Adicionales",
           "addAttachments": "Agregar documentos",
           "noAttachments": "Sin documentos adicionales"
+        },
+        "machineryTypes": {
+          "trigger": "Tipos Maquinaria",
+          "noTypes": "No hay tipos de documentos de maquinaria disponibles."
+        },
+        "machines": {
+          "trigger": "Máquinas",
+          "selectTypes": "Selecciona primero los tipos de documentos de maquinaria.",
+          "noMachines": "Ninguna máquina tiene los tipos de documentos seleccionados.",
+          "loadError": "No se pudieron cargar las máquinas.",
+          "missing": "Faltan ({count})",
+          "expired": "Expirados ({count})"
         }
-      }
+      },
+      "errorInvalidInput": "Introduce un nombre válido y una fecha de expiración futura.",
+      "errorForbidden": "No tienes permiso para crear colecciones.",
+      "errorIncompleteWorkers": "Selecciona al menos un trabajador para los tipos de documentos de trabajador elegidos.",
+      "errorIncompleteMachinery": "Selecciona al menos una máquina para los tipos de documentos de maquinaria elegidos.",
+      "errorEmpty": "Selecciona al menos un documento de empresa, trabajador o maquinaria.",
+      "errorSelectionChanged": "Los elementos seleccionados han cambiado. Actualiza la página y vuelve a intentarlo.",
+      "errorNoValidCompanyDocuments": "Ninguno de los documentos de empresa seleccionados es válido.",
+      "errorNoValidWorkerDocuments": "El trabajador {name} no tiene documentos válidos de los tipos seleccionados.",
+      "errorNoValidMachineDocuments": "La máquina {name} no tiene documentos válidos de los tipos seleccionados.",
+      "retry": "Reintentar"
     },
     "view": {
       "buttonTitle": "Ver documentos",
@@ -505,7 +530,9 @@
       "none": "Ninguno",
       "workerDocumentTypes": "Tipos Doc. Trabajador",
       "workers": "Trabajadores",
-      "attachments": "Documentos adicionales"
+      "attachments": "Documentos adicionales",
+      "machineryDocumentTypes": "Tipos Doc. Maquinaria",
+      "machines": "Máquinas"
     },
     "delete": "Eliminar colección",
     "table": {

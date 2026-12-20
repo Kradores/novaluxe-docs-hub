@@ -28,6 +28,47 @@ export type CollectionWorker = {
   worker_documents: { worker_document_type_id: string; expiration_date: string | null }[];
 };
 
+export type CollectionMachine = {
+  id: string;
+  name: string;
+  machinery_documents: {
+    machinery_document_type_id: string;
+    expiration_date: string | null;
+  }[];
+};
+
+export type CreateCollectionInput = {
+  siteId: string;
+  name: string;
+  expiresAt: Date;
+  companyDocumentIds: string[];
+  workerDocumentTypeIds: string[];
+  workerIds: string[];
+  machineryDocumentTypeIds: string[];
+  machineIds: string[];
+  attachmentsCount: number;
+};
+
+export type CreateCollectionResult =
+  | { success: true; collectionId: string }
+  | {
+      success: false;
+      error:
+        | "error"
+        | "errorInvalidInput"
+        | "errorForbidden"
+        | "errorIncompleteWorkers"
+        | "errorIncompleteMachinery"
+        | "errorEmpty"
+        | "errorSelectionChanged"
+        | "errorNoValidCompanyDocuments";
+    }
+  | {
+      success: false;
+      error: "errorNoValidWorkerDocuments" | "errorNoValidMachineDocuments";
+      name: string;
+    };
+
 export type CollectionDetails = {
   name: string;
   expires_at: string;
@@ -49,6 +90,12 @@ export type CollectionDetails = {
     workers: {
       full_name: string;
     };
+  }[];
+  collection_machinery_document_types: {
+    machinery_document_types: { id: string; name: string };
+  }[];
+  collection_machines: {
+    machines: { id: string; name: string };
   }[];
   collection_uploaded_documents: {
     id: string;

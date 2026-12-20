@@ -21,9 +21,10 @@ export type UploadedFile = {
 type Props = {
   attachments: Map<string, FileWithProgress>;
   dispatch: ActionDispatch<[action: AttachmentsAction]>;
+  disabled: boolean;
 };
 
-export const CollectionUpload = memo(({ attachments, dispatch }: Props) => {
+export const CollectionUpload = memo(({ attachments, dispatch, disabled }: Props) => {
   const t = useTranslations("constructionSiteDetail.create.tabs.attachments");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -52,12 +53,14 @@ export const CollectionUpload = memo(({ attachments, dispatch }: Props) => {
       <input
         ref={fileInputRef}
         multiple
+        disabled={disabled}
         className="hidden"
         type="file"
         onChange={handleFileSelect}
       />
       <Button
-        className="w-full gap-2 border-dashed"
+        className="w-full shrink-0 gap-2 border-dashed"
+        disabled={disabled}
         type="button"
         variant="outline"
         onClick={() => fileInputRef.current?.click()}
@@ -66,7 +69,7 @@ export const CollectionUpload = memo(({ attachments, dispatch }: Props) => {
         {t("addAttachments")}
       </Button>
 
-      <div className="w-full min-w-0 max-h-90 overflow-y-auto space-y-1 rounded-lg border border-border p-3 bg-secondary/30">
+      <div className="w-full min-w-0 min-h-0 max-h-90 overflow-y-auto space-y-1 rounded-lg border border-border p-3 bg-secondary/30">
         {attachments.size === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             {t("noAttachments")}
@@ -78,6 +81,7 @@ export const CollectionUpload = memo(({ attachments, dispatch }: Props) => {
               attachment={atc}
               dispatch={dispatch}
               id={key}
+              disabled={disabled}
             />
           ))
         )}
@@ -93,9 +97,11 @@ const AttachmentItem = memo(
     attachment,
     id,
     dispatch,
+    disabled,
   }: {
     attachment: FileWithProgress;
     id: string;
+    disabled: boolean;
     dispatch: ActionDispatch<[action: AttachmentsAction]>;
   }) => {
     const removeAttachment = (key: string) => {
@@ -120,6 +126,7 @@ const AttachmentItem = memo(
           <Button
             className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10"
             size="sm"
+            disabled={disabled}
             type="button"
             variant="ghost"
             onClick={() => removeAttachment(id)}

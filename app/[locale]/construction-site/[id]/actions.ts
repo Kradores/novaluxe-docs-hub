@@ -1,12 +1,13 @@
 "use server";
 
-import { randomUUID } from "crypto";
-
 import { revalidatePath } from "next/cache";
 
 import { createSupabaseServerClient } from "@/integrations/supabase/server";
 import { allRoutes } from "@/config/site";
-import { validateCollection } from "@/lib/validate-collection";
+import { isValidCollectionInput } from "@/lib/collection-selection";
+import { isUuid } from "@/lib/machinery-documents";
+import { getUserRoleName } from "@/lib/server/user";
+import type { CreateCollectionInput, CreateCollectionResult } from "@/types/site-collection";
 import { deleteFolder } from "@/lib/server/utils";
 
 export const getConstructionSiteById = async (id: string) => {
@@ -39,89 +40,63 @@ export const getValidWorkers = async (workerDocumentTypeIds: string[]) => {
   return data;
 };
 
-type CreateCollectionInput = {
-  siteId: string;
-  name: string;
-  expiresAt: Date;
-  companyDocumentIds: string[];
-  workerDocumentTypeIds: string[];
-  workerIds: string[];
-  attachmentsCount: number;
-};
+export const createCollection = async (
+  input: CreateCollectionInput,
+): Promise<CreateCollectionResult> => {
+  if (!isValidCollectionInput(input)) {
+    return { success: false, error: "errorInvalidInput" };
+  }
 
-export async function createCollection(input: CreateCollectionInput) {
+  const role = await getUserRoleName();
+  if (role !== "admin" && role !== "super_admin") {
+    return { success: false, error: "errorForbidden" };
+  }
+
   const supabase = await createSupabaseServerClient();
-
-  const validation = await validateCollection(supabase, {
-    companyDocumentIds: input.companyDocumentIds,
-    workerDocumentTypeIds: input.workerDocumentTypeIds,
-    workerIds: input.workerIds,
+  const { data, error } = await supabase.rpc("create_document_collection", {
+    p_site_id: input.siteId,
+    p_name: input.name.trim(),
+    p_expires_at: input.expiresAt.toISOString(),
+    p_company_document_ids: input.companyDocumentIds,
+    p_worker_document_type_ids: input.workerDocumentTypeIds,
+    p_worker_ids: input.workerIds,
+    p_machinery_document_type_ids: input.machineryDocumentTypeIds,
+    p_machine_ids: input.machineIds,
+    p_attachments_count: input.attachmentsCount,
   });
 
-  if (!validation.valid) throw validation.message;
+  if (error) {
+    if (error.code === "42501") return { success: false, error: "errorForbidden" };
+    if (error.code === "23503") return { success: false, error: "errorSelectionChanged" };
 
-  const shareToken = randomUUID();
+    if (error.code === "P0001") {
+      switch (error.message) {
+        case "COLLECTION_INVALID_INPUT":
+          return { success: false, error: "errorInvalidInput" };
+        case "COLLECTION_INCOMPLETE_WORKERS":
+          return { success: false, error: "errorIncompleteWorkers" };
+        case "COLLECTION_INCOMPLETE_MACHINERY":
+          return { success: false, error: "errorIncompleteMachinery" };
+        case "COLLECTION_EMPTY":
+          return { success: false, error: "errorEmpty" };
+        case "COLLECTION_SELECTION_CHANGED":
+          return { success: false, error: "errorSelectionChanged" };
+        case "COLLECTION_NO_VALID_COMPANY_DOCUMENTS":
+          return { success: false, error: "errorNoValidCompanyDocuments" };
+        case "COLLECTION_NO_VALID_WORKER_DOCUMENTS":
+          return { success: false, error: "errorNoValidWorkerDocuments", name: error.details ?? "" };
+        case "COLLECTION_NO_VALID_MACHINE_DOCUMENTS":
+          return { success: false, error: "errorNoValidMachineDocuments", name: error.details ?? "" };
+      }
+    }
 
-  const { data: wdCount, error: cError } = await supabase
-    .from("workers")
-    .select("worker_documents!inner(count)")
-    .in("worker_documents.worker_document_type_id", input.workerDocumentTypeIds)
-    .in("id", input.workerIds)
-    .or("expiration_date.is.null,expiration_date.gte.now()", {
-      referencedTable: "worker_documents",
-    });
+    return { success: false, error: "error" };
+  }
 
-  if (cError) throw cError.message;
-
-  const totalCount =
-    wdCount.reduce(
-      (sum, wdc) => (sum += wdc.worker_documents?.[0].count),
-      input.companyDocumentIds.length,
-    ) + input.attachmentsCount;
-
-  const { data: collection, error } = await supabase
-    .from("document_collections")
-    .insert({
-      construction_site_id: input.siteId,
-      name: input.name,
-      expires_at: input.expiresAt,
-      share_token: shareToken,
-      documents_count: totalCount,
-    })
-    .select<string, { id: string }>("id")
-    .single();
-
-  if (error) throw error.message;
-
-  await Promise.all([
-    supabase.from("collection_company_documents").insert(
-      input.companyDocumentIds.map((id) => ({
-        collection_id: collection.id,
-        company_document_id: id,
-      })),
-    ),
-    supabase.from("collection_worker_document_types").insert(
-      input.workerDocumentTypeIds.map((id) => ({
-        collection_id: collection.id,
-        worker_document_type_id: id,
-      })),
-    ),
-    supabase.from("collection_workers").insert(
-      input.workerIds.map((id) => ({
-        collection_id: collection.id,
-        worker_id: id,
-      })),
-    ),
-    supabase.from("collection_uploaded_documents").insert(
-      input.workerIds.map((id) => ({
-        collection_id: collection.id,
-        worker_id: id,
-      })),
-    ),
-  ]);
-
-  return collection.id;
-}
+  if (!isUuid(data)) return { success: false, error: "error" };
+  // The dialog refreshes after uploading its attachments.
+  return { success: true, collectionId: data };
+};
 
 export const deleteCollection = async (id: string) => {
   deleteCollectionRecord(id);

@@ -1,9 +1,8 @@
 import { createSupabaseServerClient } from "@/integrations/supabase/server";
-import {
-  CollectionCompanyDocumentModel,
-  CollectionWorkerDocumentModel,
-} from "@/types/construction-site";
-import { isRoleUser } from "@/lib/server/user";
+import type { CollectionCompanyDocumentModel } from "@/types/construction-site";
+import { getUserRoleName } from "@/lib/server/user";
+
+import type { MachineryDocumentType } from "@/types/machinery";
 
 import CreateCollectionDialog from "./create-collection-dialog";
 
@@ -12,10 +11,12 @@ export default async function CreateCollectionData({
 }: {
   siteId: string;
 }) {
+  const role = await getUserRoleName();
+  if (role !== "admin" && role !== "super_admin") return null;
+
   const supabase = await createSupabaseServerClient();
 
-  const [isUser, companyDocsRes, workerDocTypesRes] = await Promise.all([
-    isRoleUser(),
+  const [companyDocsRes, workerDocTypesRes, machineryDocTypesRes] = await Promise.all([
     supabase
       .from("company_documents")
       .select<
@@ -27,22 +28,21 @@ export default async function CreateCollectionData({
     supabase.from("worker_document_types").select("id, name").order("name"),
 
     supabase
-      .from("workers")
-      .select<
-        string,
-        CollectionWorkerDocumentModel
-      >("id, full_name, status, worker_documents(worker_document_type_id)")
-      .eq("status", "active")
-      .order("full_name"),
+      .from("machinery_document_types")
+      .select<string, Pick<MachineryDocumentType, "id" | "name">>("id, name")
+      .order("name"),
   ]);
 
-  if (isUser) return <></>;
+  if (companyDocsRes.error || workerDocTypesRes.error || machineryDocTypesRes.error) {
+    throw new Error("Could not load collection document selections");
+  }
 
   return (
     <CreateCollectionDialog
       companyDocuments={companyDocsRes.data ?? []}
       siteId={siteId}
       workerDocumentTypes={workerDocTypesRes.data ?? []}
+      machineryDocumentTypes={machineryDocTypesRes.data ?? []}
     />
   );
 }

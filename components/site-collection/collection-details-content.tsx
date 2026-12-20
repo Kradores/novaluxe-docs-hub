@@ -36,6 +36,13 @@ export default async function CollectionDetailsContent({
         workers ( full_name )
       ),
 
+      collection_machinery_document_types (
+        machinery_document_types ( id, name )
+      ),
+      collection_machines (
+        machines ( id, name )
+      ),
+
       collection_uploaded_documents (
         id,
         file_name
@@ -52,7 +59,7 @@ export default async function CollectionDetailsContent({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-0 space-y-6 overflow-y-auto break-words">
       <section>
         <h3 className="font-medium mb-2">{t("companyDocuments")}</h3>
         {collection.collection_company_documents.length === 0 ? (
@@ -89,6 +96,32 @@ export default async function CollectionDetailsContent({
           <ul className="list-disc pl-4 text-sm">
             {collection.collection_workers.map((w, i) => (
               <li key={i}>{w.workers.full_name}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3 className="font-medium mb-2">{t("machineryDocumentTypes")}</h3>
+        {collection.collection_machinery_document_types.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("none")}</p>
+        ) : (
+          <ul className="list-disc pl-4 text-sm">
+            {collection.collection_machinery_document_types.map(({ machinery_document_types: type }) => (
+              <li className="break-words" key={type.id}>{type.name}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3 className="font-medium mb-2">{t("machines")}</h3>
+        {collection.collection_machines.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("none")}</p>
+        ) : (
+          <ul className="list-disc pl-4 text-sm">
+            {collection.collection_machines.map(({ machines: machine }) => (
+              <li className="break-words" key={machine.id}>{machine.name}</li>
             ))}
           </ul>
         )}
