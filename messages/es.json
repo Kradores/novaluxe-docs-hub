@@ -46,7 +46,8 @@
     "settings": "Configuración",
     "users": "Usuarios",
     "home": "Novaluxe Dynamics",
-    "machineryDocumentTypes": "Tipos Doc. Maquinaria"
+    "machineryDocumentTypes": "Tipos Doc. Maquinaria",
+    "machineryDocuments": "Documentos de Maquinaria"
   },
   "auth": {
     "login": "Iniciar Sesión",
@@ -227,6 +228,99 @@
     },
     "loadError": {
       "title": "No se pudieron cargar los tipos de documentos de maquinaria.",
+      "retry": "Reintentar"
+    }
+  },
+  "machines": {
+    "title": "Documentos de Maquinaria",
+    "counter": "{count, plural, =0 {Sin documentos} =1 {# documento} other {# documentos}}",
+    "view": "Ver documentos de {name}",
+    "noMachines": "No se encontraron máquinas.",
+    "create": {
+      "openDialogLabel": "Añadir máquina",
+      "title": "Añadir máquina",
+      "description": "Crea una máquina para gestionar sus documentos.",
+      "placeholder": "Nombre de la máquina",
+      "cancel": "Cancelar",
+      "submit": "Crear",
+      "success": "Máquina creada",
+      "errorInvalidName": "Introduce el nombre de la máquina.",
+      "errorForbidden": "No tienes permiso para crear máquinas.",
+      "error": "No se pudo crear la máquina."
+    },
+    "delete": {
+      "title": "Eliminar máquina",
+      "description": "¿Eliminar \"{name}\" y todos sus documentos? Esta acción no se puede deshacer.",
+      "buttonLabel": "Eliminar {name}",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar",
+      "success": "Máquina eliminada",
+      "errorInUse": "Esta máquina está en uso en una colección de documentos.",
+      "errorForbidden": "No tienes permiso para eliminar máquinas.",
+      "errorNotFound": "La máquina ya no existe o no es accesible.",
+      "error": "No se pudo eliminar la máquina."
+    },
+    "loadError": {
+      "title": "No se pudieron cargar las máquinas.",
+      "retry": "Reintentar"
+    }
+  },
+  "machineryDocuments": {
+    "upload": {
+      "openDialogLabel": "Subir",
+      "title": "Subir documento",
+      "description": "Selecciona el tipo de documento, el archivo y una fecha de vencimiento opcional.",
+      "documentType": "Tipo de documento",
+      "selectType": "Selecciona un tipo de documento",
+      "expirationDate": "Fecha de vencimiento (opcional)",
+      "file": "Archivo",
+      "cancel": "Cancelar",
+      "submit": "Subir",
+      "success": "Documento cargado",
+      "noAvailableTypes": "No hay tipos de documentos disponibles. Añade un tipo nuevo o elimina un documento existente.",
+      "progress": "Subiendo: {progress}%",
+      "progressLabel": "Progreso de subida",
+      "saving": "Guardando documento…",
+      "errorEmptyFile": "Selecciona un archivo que no esté vacío.",
+      "errorInvalidInput": "Los datos del documento no son válidos.",
+      "errorDuplicate": "Ya existe un documento de este tipo en esta máquina.",
+      "errorUnavailable": "La máquina o el tipo de documento ya no está disponible.",
+      "errorForbidden": "No tienes permiso para subir documentos.",
+      "errorStorage": "No se pudo verificar el archivo cargado.",
+      "error": "No se pudo cargar el documento."
+    },
+    "download": {
+      "buttonLabel": "Descargar {name}",
+      "errorNotFound": "El documento ya no existe o no es accesible.",
+      "errorForbidden": "No tienes permiso para descargar documentos.",
+      "error": "No se pudo descargar el documento."
+    },
+    "delete": {
+      "title": "Eliminar documento",
+      "description": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+      "buttonLabel": "Eliminar {name}",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar",
+      "success": "Documento eliminado",
+      "cleanupPending": "Documento eliminado. El archivo almacenado se eliminará más adelante.",
+      "errorNotFound": "El documento ya no existe o no es accesible.",
+      "errorForbidden": "No tienes permiso para eliminar documentos.",
+      "error": "No se pudo eliminar el documento."
+    },
+    "table": {
+      "headers": [
+        "Tipo de documento",
+        "Archivo",
+        "Fecha de subida",
+        "Fecha de vencimiento",
+        "Estado",
+        "Acciones"
+      ],
+      "noResults": "No se encontraron documentos para esta máquina.",
+      "sortBy": "Ordenar por {column}"
+    },
+    "loadError": {
+      "title": "No se pudieron cargar los documentos de la máquina.",
       "retry": "Reintentar"
     }
   },

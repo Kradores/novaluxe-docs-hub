@@ -6,6 +6,7 @@ import {
   IdCard,
   LucideProps,
   Pickaxe,
+  Truck,
   Users2,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -60,6 +61,11 @@ export const getDocRoutes = async (): Promise<NavigationItemProps[]> => {
       label: t("worker"),
       href: allRoutes.worker,
       icon: IdCard,
+    },
+    {
+      label: t("machineryDocuments"),
+      href: allRoutes.machineryDocuments,
+      icon: Truck,
     },
     {
       label: t("constructionSite"),

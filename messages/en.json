@@ -26,7 +26,10 @@
     "next": "Next",
     "page": "Page",
     "of": "of",
-    "error": "An error occurred"
+    "error": "An error occurred",
+    "active": "Active",
+    "expired": "Expired",
+    "noExpiration": "No expiration"
   },
   "nav": {
     "documentTypes": "Document Types",
@@ -42,7 +45,8 @@
     "login": "Sign in",
     "worker": "Workers",
     "constructionSite": "Construction Sites",
-    "machineryDocumentTypes": "Machinery Doc. Types"
+    "machineryDocumentTypes": "Machinery Doc. Types",
+    "machineryDocuments": "Machinery Documents"
   },
   "auth": {
     "login": "Login",
@@ -202,6 +206,99 @@
     },
     "loadError": {
       "title": "Could not load machinery document types.",
+      "retry": "Try again"
+    }
+  },
+  "machines": {
+    "title": "Machinery Documents",
+    "counter": "{count, plural, =0 {No documents} =1 {# document} other {# documents}}",
+    "view": "View documents for {name}",
+    "noMachines": "No machines found.",
+    "create": {
+      "openDialogLabel": "Add machine",
+      "title": "Add machine",
+      "description": "Create a machine to manage its documents.",
+      "placeholder": "Machine name",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "success": "Machine created",
+      "errorInvalidName": "Enter a machine name.",
+      "errorForbidden": "You do not have permission to create machines.",
+      "error": "Could not create the machine."
+    },
+    "delete": {
+      "title": "Delete machine",
+      "description": "Delete \"{name}\" and all its documents? This action cannot be undone.",
+      "buttonLabel": "Delete {name}",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "success": "Machine deleted",
+      "errorInUse": "This machine is referenced by a document collection.",
+      "errorForbidden": "You do not have permission to delete machines.",
+      "errorNotFound": "The machine no longer exists or is not accessible.",
+      "error": "Could not delete the machine."
+    },
+    "loadError": {
+      "title": "Could not load machines.",
+      "retry": "Try again"
+    }
+  },
+  "machineryDocuments": {
+    "upload": {
+      "openDialogLabel": "Upload",
+      "title": "Upload document",
+      "description": "Select a document type, file, and optional expiration date.",
+      "documentType": "Document type",
+      "selectType": "Select a document type",
+      "expirationDate": "Expiration date (optional)",
+      "file": "File",
+      "cancel": "Cancel",
+      "submit": "Upload",
+      "success": "Document uploaded",
+      "noAvailableTypes": "No available document types. Add a new type or remove an existing document.",
+      "progress": "Uploading: {progress}%",
+      "progressLabel": "Upload progress",
+      "saving": "Saving document…",
+      "errorEmptyFile": "Select a non-empty file.",
+      "errorInvalidInput": "The document details are invalid.",
+      "errorDuplicate": "A document of this type already exists on this machine.",
+      "errorUnavailable": "The machine or document type is no longer available.",
+      "errorForbidden": "You do not have permission to upload documents.",
+      "errorStorage": "The uploaded file could not be verified.",
+      "error": "Could not upload the document."
+    },
+    "download": {
+      "buttonLabel": "Download {name}",
+      "errorNotFound": "The document no longer exists or is not accessible.",
+      "errorForbidden": "You do not have permission to download documents.",
+      "error": "Could not download the document."
+    },
+    "delete": {
+      "title": "Delete document",
+      "description": "Delete \"{name}\"? This action cannot be undone.",
+      "buttonLabel": "Delete {name}",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "success": "Document deleted",
+      "cleanupPending": "Document deleted. The stored file will be cleaned up later.",
+      "errorNotFound": "The document no longer exists or is not accessible.",
+      "errorForbidden": "You do not have permission to delete documents.",
+      "error": "Could not delete the document."
+    },
+    "table": {
+      "headers": [
+        "Document type",
+        "File",
+        "Uploaded at",
+        "Expiration date",
+        "Status",
+        "Actions"
+      ],
+      "noResults": "No documents found for this machine.",
+      "sortBy": "Sort by {column}"
+    },
+    "loadError": {
+      "title": "Could not load machine documents.",
       "retry": "Try again"
     }
   },

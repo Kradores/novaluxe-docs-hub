@@ -2,15 +2,19 @@
 
 import { useTranslations } from "next-intl";
 
-import { getDocumentStatus } from "@/lib/document-status";
+import { getCalendarDocumentStatus, getDocumentStatus } from "@/lib/document-status";
 import { Badge } from "@/components/ui/badge";
 
 export default function DocumentStatusBadge({
   expirationDate,
+  referenceDate,
 }: {
   expirationDate: string | null;
+  referenceDate?: string;
 }) {
-  const status = getDocumentStatus(expirationDate);
+  const status = referenceDate
+    ? getCalendarDocumentStatus(expirationDate, referenceDate)
+    : getDocumentStatus(expirationDate);
   const t = useTranslations("common");
   return (
     <Badge

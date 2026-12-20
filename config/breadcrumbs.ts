@@ -1,3 +1,4 @@
+import { getMachineById } from "@/app/[locale]/machinery-documents/[id]/actions";
 import { getWorkerById } from "@/app/[locale]/worker/[id]/actions";
 import { getConstructionSiteById } from "@/app/[locale]/construction-site/[id]/actions";
 
@@ -53,6 +54,18 @@ export const breadcrumbConfig: Record<BreadcrumbRouteType, BreadcrumbResolver> =
           return worker.full_name;
         },
         getHref: (id) => [allRoutes.worker, id].filter(Boolean).join("/"),
+      },
+    },
+
+    machineryDocuments: {
+      staticLabel: "machineryDocuments",
+      href: allRoutes.machineryDocuments,
+      dynamic: {
+        getLabel: async (id) => {
+          const machine = await getMachineById(id);
+          return machine?.name ?? id;
+        },
+        getHref: (id) => `${allRoutes.machineryDocuments}/${id}`,
       },
     },
 
