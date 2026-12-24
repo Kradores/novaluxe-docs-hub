@@ -1,28 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
+import { runAuthorizedCleanup } from "../_shared/cleanup-auth.ts";
+import { cleanupExpiredInvites } from "./cleanup.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const DRY_RUN = Deno.env.get("DRY_RUN") === "true";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-Deno.serve(async () => {
-  try {
-    const { data, error } = await supabase
-      .from("user_invitations")
-      .delete()
-      .is("accepted_at", null)
-      .lt("expires_at", new Date().toISOString())
-      .select("id");
-
-    if (error) {
-      return new Response("Cleanup failed", { status: 500 });
-    }
-
-    return Response.json({
-      success: true,
-      deleted: data?.length ?? 0,
-    });
-  } catch {
-    return new Response("Cleanup failed", { status: 500 });
-  }
+Deno.serve((request) => {
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  return runAuthorizedCleanup(request, supabase, "cleanup-invites", DRY_RUN, () =>
+    cleanupExpiredInvites(supabase, DRY_RUN)
+  );
 });
